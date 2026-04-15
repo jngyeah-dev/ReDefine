@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ReDefine — 五官還原計畫</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --primary: #D85A30;
+  --secondary: #F5C4B3;
+  --bg: #FAECE7;
+  --text: #3A2A20;
+  --white: #FFFFFF;
+  --gray: #B0A09A;
+  --light-gray: #F0E0D8;
+  --green: #4CAF50;
+  --blue: #2196F3;
+}
+body {
+  font-family: -apple-system, 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+/* Header */
+.header {
+  background: var(--primary);
+  color: var(--white);
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.header h1 { font-size: 18px; font-weight: 700; }
+.header .date { font-size: 13px; opacity: 0.9; }
+
+/* Tab Navigation */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 390px;
+  background: var(--white);
+  display: flex;
+  border-top: 1px solid var(--light-gray);
+  z-index: 100;
+}
+.tab-bar button {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 8px 4px;
+  font-size: 11px;
+  color: var(--gray);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+}
+.tab-bar button.active { color: var(--primary); }
+.tab-bar button .icon { font-size: 20px; }
+
+/* Section */
+.section { display: none; padding: 16px; }
+.section.active { display: block; }
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-title .emoji { font-size: 18px; }
+
+/* Motivational Quote */
+.quote-banner {
+  background: var(--secondary);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 16px 16px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--text);
+}
+
+/* Weight Section */
+.weight-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.weight-input-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--light-gray);
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+}
+.weight-input-row input:focus { border-color: var(--primary); }
+.btn {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--white);
+  background: var(--primary);
+}
+.btn:active { opacity: 0.85; }
+.btn-outline {
+  background: none;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+.weight-stats {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.weight-stats span { color: var(--gray); }
+.weight-stats strong { color: var(--text); }
+.chart-container { margin-top: 12px; position: relative; height: 200px; }
+
+/* Diet Section */
+.meal-card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.meal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.meal-label { font-weight: 600; font-size: 14px; }
+.meal-kcal { font-size: 13px; color: var(--primary); font-weight: 600; }
+.meal-suggest {
+  font-size: 12px;
+  color: var(--gray);
+  line-height: 1.5;
+  margin-bottom: 10px;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+.meal-input-row {
+  display: flex;
+  gap: 6px;
+}
+.meal-input-row input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+.meal-input-row input:focus { border-color: var(--primary); }
+.meal-input-row input[type="number"] { width: 70px; flex: none; }
+.meal-items { margin-top: 8px; }
+.meal-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--bg);
+}
+.meal-item:last-child { border: none; }
+.meal-item .del {
+  color: var(--gray);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+}
+.kcal-summary {
+  background: var(--primary);
+  color: var(--white);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.kcal-summary .total { font-size: 24px; font-weight: 700; }
+.kcal-summary .label { font-size: 12px; opacity: 0.9; }
+.kcal-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 3px;
+  margin-top: 8px;
+}
+.kcal-bar {
+  height: 6px;
+  background: var(--white);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+/* Water Section */
+.water-cups {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+.water-cup {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 2px solid var(--secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--white);
+}
+.water-cup.filled {
+  background: var(--secondary);
+  border-color: var(--primary);
+}
+.water-progress {
+  text-align: center;
+  font-size: 14px;
+  color: var(--gray);
+  margin-top: 4px;
+}
+.water-progress strong { color: var(--primary); }
+
+/* Sleep Section */
+.sleep-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sleep-field {
+  flex: 1;
+}
+.sleep-field label {
+  font-size: 12px;
+  color: var(--gray);
+  display: block;
+  margin-bottom: 4px;
+}
+.sleep-field input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+}
+.sleep-field input:focus { border-color: var(--primary); }
+.sleep-result {
+  text-align: center;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.sleep-result .hours {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Exercise Section */
+.exercise-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.exercise-tab {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--secondary);
+  border-radius: 8px;
+  background: none;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text);
+}
+.exercise-tab.active {
+  background: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+.exercise-suggest {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.exercise-log-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+.exercise-log-row input, .exercise-log-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+  background: var(--white);
+}
+.exercise-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--bg);
+}
+.exercise-item .del {
+  color: var(--gray);
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* Summary Section */
+.summary-placeholder {
+  text-align: center;
+  padding: 30px 16px;
+  color: var(--gray);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.summary-content {
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+.summary-time {
+  font-size: 12px;
+  color: var(--gray);
+  margin-top: 10px;
+  text-align: right;
+}
+.api-key-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.api-key-row input {
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 6px;
+  font-size: 12px;
+  outline: none;
+}
+.btn-generate {
+  width: 100%;
+  padding: 14px;
+  font-size: 16px;
+  margin-top: 8px;
+}
+.loading { text-align: center; padding: 20px; color: var(--gray); }
+.loading::after {
+  content: '';
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2px solid var(--secondary);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+  margin-left: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Date Navigation */
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.date-nav button {
+  border: none;
+  background: var(--secondary);
+  color: var(--primary);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.date-nav .current-date {
+  font-size: 14px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>ReDefine</h1>
+  <div class="date" id="headerDate"></div>
+</div>
+
+<!-- Quote -->
+<div class="quote-banner" id="quoteBanner"></div>
+
+<!-- Date Nav -->
+<div class="date-nav">
+  <button onclick="changeDate(-1)">‹</button>
+  <span class="current-date" id="currentDateLabel"></span>
+  <button onclick="changeDate(1)">›</button>
+</div>
+
+<!-- Sections -->
+
+<!-- 1. Weight -->
+<div class="section active" id="sec-weight">
+  <div class="card">
+    <div class="card-title"><span class="emoji">⚖️</span> 今日體重</div>
+    <div class="weight-input-row">
+      <input type="number" step="0.1" id="weightInput" placeholder="kg">
+      <button class="btn" onclick="saveWeight()">記錄</button>
+    </div>
+    <div class="weight-stats">
+      <span>目前 <strong id="currentWeight">--</strong> kg</span>
+      <span>目標 <strong>58.0</strong> kg</span>
+      <span>距離 <strong id="weightDiff">--</strong> kg</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="emoji">📈</span> 體重趨勢</div>
+    <div class="chart-container">
+      <canvas id="weightChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Diet -->
+<div class="section" id="sec-diet">
+  <div class="kcal-summary">
+    <div>
+      <div class="label">今日攝取</div>
+      <div class="total" id="totalKcal">0</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="label">目標 1,500 kcal</div>
+      <div class="kcal-bar-bg" style="width:120px;">
+        <div class="kcal-bar" id="kcalBar" style="width:0%"></div>
+      </div>
+      <div style="font-size:12px;margin-top:4px;opacity:0.9;" id="kcalRemain">剩餘 1,500 kcal</div>
+    </div>
+  </div>
+
+  <div id="mealCards"></div>
+</div>
+
+<!-- 3. Water -->
+<div class="section" id="sec-water">
+  <div class="card">
+    <div class="card-title"><span class="emoji">💧</span> 飲水紀錄</div>
+    <div class="water-cups" id="waterCups"></div>
+    <div class="water-progress">
+      <strong id="waterCount">0</strong> / 8 杯（<span id="waterMl">0</span> / 2,400 ml）
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="emoji">😴</span> 睡眠紀錄</div>
+    <div class="sleep-row">
+      <div class="sleep-field">
+        <label>入睡時間</label>
+        <input type="time" id="sleepStart" onchange="calcSleep()">
+      </div>
+      <div class="sleep-field">
+        <label>起床時間</label>
+        <input type="time" id="sleepEnd" onchange="calcSleep()">
+      </div>
+    </div>
+    <div class="sleep-result" id="sleepResult">
+      <div class="hours">--</div>
+      <div>小時</div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Exercise -->
+<div class="section" id="sec-exercise">
+  <div class="card">
+    <div class="card-title"><span class="emoji">🏋️</span> 運動建議</div>
+    <div class="exercise-tabs">
+      <button class="exercise-tab active" onclick="switchExercise('hiit')">居家 HIIT</button>
+      <button class="exercise-tab" onclick="switchExercise('core')">核心訓練</button>
+      <button class="exercise-tab" onclick="switchExercise('gym')">健身房</button>
+    </div>
+    <div class="exercise-suggest" id="exerciseSuggest"></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="emoji">📝</span> 運動紀錄</div>
+    <div class="exercise-log-row">
+      <input type="text" id="exName" placeholder="運動名稱" style="flex:1;">
+      <input type="number" id="exMin" placeholder="分鐘" style="width:60px;flex:none;">
+      <button class="btn" onclick="addExercise()" style="padding:8px 12px;font-size:12px;flex:none;white-space:nowrap;">加入</button>
+    </div>
+    <div id="exerciseList"></div>
+    <div style="font-size:13px;color:var(--gray);margin-top:8px;">
+      總計 <strong id="exTotal">0</strong> 分鐘
+    </div>
+  </div>
+</div>
+
+<!-- 5. Summary -->
+<div class="section" id="sec-summary">
+  <div class="card">
+    <div class="card-title"><span class="emoji">🔑</span> API Key</div>
+    <div class="api-key-row">
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
+      <button class="btn" onclick="saveApiKey()">儲存</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="emoji">🤖</span> AI 每日總結</div>
+    <div id="summaryArea">
+      <div class="summary-placeholder">
+        每晚 10 點後按下按鈕<br>AI 會根據你今日的飲食、運動、睡眠與飲水<br>產生個人化總結與改善建議
+      </div>
+    </div>
+    <button class="btn btn-generate" onclick="generateSummary()">產生 AI 總結</button>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="active" onclick="switchTab('weight', this)">
+    <span class="icon">⚖️</span>體重
+  </button>
+  <button onclick="switchTab('diet', this)">
+    <span class="icon">🍱</span>飲食
+  </button>
+  <button onclick="switchTab('water', this)">
+    <span class="icon">💧</span>生活
+  </button>
+  <button onclick="switchTab('exercise', this)">
+    <span class="icon">🏋️</span>運動
+  </button>
+  <button onclick="switchTab('summary', this)">
+    <span class="icon">🤖</span>總結
+  </button>
+</div>
+
+<script>
+// ===== State =====
+const GOAL_WEIGHT = 58;
+const GOAL_KCAL = 1500;
+const GOAL_WATER = 8;
+let currentDate = new Date();
+let weightChart = null;
+
+const meals = [
+  { id: 'breakfast', label: '🌅 早餐', target: 400, suggest: '外食建議：超商御飯糰 + 無糖豆漿（約 350 kcal），或全麥吐司 + 水煮蛋' },
+  { id: 'lunch', label: '☀️ 午餐', target: 550, suggest: '外食建議：自助餐夾 1 主菜 2 青菜 + 半碗飯（約 500 kcal），或便當減半飯量' },
+  { id: 'dinner', label: '🌙 晚餐', target: 450, suggest: '外食建議：涮涮鍋不喝湯、滷味夾大量青菜 + 豆腐（約 400 kcal），或超商沙拉 + 雞胸' },
+  { id: 'snack', label: '🍪 點心', target: 100, suggest: '建議：一份水果或一杯無糖優格（約 80-100 kcal），避免含糖飲料' },
+];
+
+const exercisePlans = {
+  hiit: '🔥 居家 HIIT（20-30 分鐘）\n\n1. 開合跳 30 秒 → 休息 15 秒\n2. 深蹲跳 30 秒 → 休息 15 秒\n3. 登山者 30 秒 → 休息 15 秒\n4. 波比跳 30 秒 → 休息 15 秒\n5. 高抬腿 30 秒 → 休息 15 秒\n\n重複 3-4 輪，搭配 YouTube 影片跟練效果更佳！\n推薦頻道：Emi Wong、周六野',
+  core: '💪 核心訓練（15-20 分鐘）\n\n1. 平板撐 45 秒\n2. 側平板 每邊 30 秒\n3. 死蟲式 15 次\n4. 捲腹 20 次\n5. 俄羅斯轉體 20 次\n6. 橋式 15 次\n\n重複 2-3 輪，專注呼吸與核心收緊',
+  gym: '🏋️ 健身房建議（45-60 分鐘）\n\n上肢日：啞鈴肩推 / 坐姿划船 / 二頭彎舉 / 三頭下壓\n下肢日：槓鈴深蹲 / 腿推 / 羅馬尼亞硬舉 / 臀推\n\n每動作 3 組 × 12 下\n組間休息 60-90 秒\n建議搭配 10 分鐘有氧暖身',
+};
+
+const quotes = [
+  '「每一天的堅持，都是未來的你在感謝現在的你。」',
+  '「體重只是數字，健康的習慣才是真正的改變。」',
+  '「不需要完美，只需要比昨天進步一點點。」',
+  '「你的身體是你最忠實的夥伴，好好照顧它。」',
+  '「外食也能瘦！選擇比努力更重要。」',
+  '「休息也是訓練的一部分，別對自己太苛刻。」',
+  '「半年後回頭看，你會慶幸今天沒有放棄。」',
+];
+
+// ===== Utility =====
+function dateKey(d) {
+  const dd = d || currentDate;
+  return dd.getFullYear() + '-' + String(dd.getMonth()+1).padStart(2,'0') + '-' + String(dd.getDate()).padStart(2,'0');
+}
+
+function getData(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+}
+function setData(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function getDayData() {
+  const all = getData('appData');
+  const dk = dateKey();
+  if (!all[dk]) all[dk] = {};
+  return all[dk];
+}
+function saveDayData(dayData) {
+  const all = getData('appData');
+  all[dateKey()] = dayData;
+  setData('appData', all);
+}
+
+// ===== Date Navigation =====
+function changeDate(delta) {
+  currentDate.setDate(currentDate.getDate() + delta);
+  refreshAll();
+}
+
+function formatDate(d) {
+  const days = ['日','一','二','三','四','五','六'];
+  return `${d.getMonth()+1}/${d.getDate()}（${days[d.getDay()]}）`;
+}
+
+// ===== Tab Switching =====
+function switchTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ===== Weight =====
+function saveWeight() {
+  const val = parseFloat(document.getElementById('weightInput').value);
+  if (isNaN(val) || val < 30 || val > 200) return;
+  const day = getDayData();
+  day.weight = val;
+  saveDayData(day);
+  document.getElementById('weightInput').value = '';
+  refreshWeight();
+}
+
+function refreshWeight() {
+  const day = getDayData();
+  const w = day.weight;
+  document.getElementById('currentWeight').textContent = w ? w.toFixed(1) : '--';
+  document.getElementById('weightDiff').textContent = w ? (w - GOAL_WEIGHT).toFixed(1) : '--';
+  if (w) document.getElementById('weightInput').placeholder = w + ' kg';
+
+  // Chart
+  const all = getData('appData');
+  const dates = Object.keys(all).filter(k => all[k].weight).sort();
+  const last14 = dates.slice(-14);
+  const labels = last14.map(d => d.slice(5));
+  const values = last14.map(d => all[d].weight);
+
+  if (weightChart) weightChart.destroy();
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  weightChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        borderColor: '#D85A30',
+        backgroundColor: 'rgba(216,90,48,0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: '#D85A30',
+        borderWidth: 2,
+      }, {
+        data: last14.map(() => GOAL_WEIGHT),
+        borderColor: '#4CAF50',
+        borderDash: [5,5],
+        pointRadius: 0,
+        borderWidth: 1,
+        fill: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: {
+          min: Math.min(GOAL_WEIGHT - 2, ...values, 999) < 999 ? Math.min(GOAL_WEIGHT - 2, ...values) - 1 : 55,
+          max: Math.max(...values, 0) > 0 ? Math.max(...values) + 1 : 80,
+          ticks: { font: { size: 11 } },
+          grid: { color: 'rgba(0,0,0,0.05)' }
+        },
+        x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ===== Diet =====
+function renderMealCards() {
+  const day = getDayData();
+  if (!day.meals) day.meals = {};
+  let html = '';
+  meals.forEach(m => {
+    const items = day.meals[m.id] || [];
+    const subtotal = items.reduce((s, i) => s + i.kcal, 0);
+    html += `
+    <div class="meal-card">
+      <div class="meal-header">
+        <span class="meal-label">${m.label}</span>
+        <span class="meal-kcal">${subtotal} / ${m.target} kcal</span>
+      </div>
+      <div class="meal-suggest">${m.suggest}</div>
+      <div class="meal-input-row">
+        <input type="text" id="food-${m.id}" placeholder="食物名稱">
+        <input type="number" id="kcal-${m.id}" placeholder="kcal" style="flex:0.5;">
+        <button class="btn" style="padding:8px 12px;font-size:12px;" onclick="addFood('${m.id}')">+</button>
+      </div>
+      <div class="meal-items" id="items-${m.id}">
+        ${items.map((it, i) => `
+          <div class="meal-item">
+            <span>${it.name} — ${it.kcal} kcal</span>
+            <span class="del" onclick="delFood('${m.id}',${i})">✕</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  });
+  document.getElementById('mealCards').innerHTML = html;
+  refreshKcalSummary();
+}
+
+function addFood(mealId) {
+  const name = document.getElementById('food-' + mealId).value.trim();
+  const kcal = parseInt(document.getElementById('kcal-' + mealId).value);
+  if (!name || isNaN(kcal) || kcal <= 0) return;
+  const day = getDayData();
+  if (!day.meals) day.meals = {};
+  if (!day.meals[mealId]) day.meals[mealId] = [];
+  day.meals[mealId].push({ name, kcal });
+  saveDayData(day);
+  renderMealCards();
+}
+
+function delFood(mealId, idx) {
+  const day = getDayData();
+  day.meals[mealId].splice(idx, 1);
+  saveDayData(day);
+  renderMealCards();
+}
+
+function refreshKcalSummary() {
+  const day = getDayData();
+  let total = 0;
+  if (day.meals) {
+    Object.values(day.meals).forEach(items => {
+      items.forEach(i => total += i.kcal);
+    });
+  }
+  document.getElementById('totalKcal').textContent = total;
+  const pct = Math.min(100, (total / GOAL_KCAL) * 100);
+  document.getElementById('kcalBar').style.width = pct + '%';
+  const remain = GOAL_KCAL - total;
+  document.getElementById('kcalRemain').textContent = remain >= 0 ? `剩餘 ${remain} kcal` : `超過 ${-remain} kcal`;
+}
+
+// ===== Water =====
+function renderWater() {
+  const day = getDayData();
+  const count = day.water || 0;
+  let html = '';
+  for (let i = 0; i < 8; i++) {
+    html += `<div class="water-cup ${i < count ? 'filled' : ''}" onclick="toggleWater(${i})">
+      ${i < count ? '💧' : '🫗'}
+    </div>`;
+  }
+  document.getElementById('waterCups').innerHTML = html;
+  document.getElementById('waterCount').textContent = count;
+  document.getElementById('waterMl').textContent = (count * 300).toLocaleString();
+}
+
+function toggleWater(idx) {
+  const day = getDayData();
+  const count = day.water || 0;
+  day.water = idx < count ? idx : idx + 1;
+  saveDayData(day);
+  renderWater();
+}
+
+// ===== Sleep =====
+function refreshSleep() {
+  const day = getDayData();
+  if (day.sleepStart) document.getElementById('sleepStart').value = day.sleepStart;
+  if (day.sleepEnd) document.getElementById('sleepEnd').value = day.sleepEnd;
+  calcSleep();
+}
+
+function calcSleep() {
+  const start = document.getElementById('sleepStart').value;
+  const end = document.getElementById('sleepEnd').value;
+  const day = getDayData();
+  if (start) day.sleepStart = start;
+  if (end) day.sleepEnd = end;
+  saveDayData(day);
+
+  if (start && end) {
+    let [sh, sm] = start.split(':').map(Number);
+    let [eh, em] = end.split(':').map(Number);
+    let mins = (eh * 60 + em) - (sh * 60 + sm);
+    if (mins <= 0) mins += 1440;
+    const hrs = (mins / 60).toFixed(1);
+    const resultEl = document.getElementById('sleepResult');
+    let emoji = '😴';
+    if (hrs >= 7 && hrs <= 9) emoji = '😊';
+    else if (hrs < 6) emoji = '😰';
+    resultEl.innerHTML = `<div class="hours">${hrs}</div><div>${emoji} 小時</div>`;
+  }
+}
+
+// ===== Exercise =====
+function switchExercise(type) {
+  document.querySelectorAll('.exercise-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('exerciseSuggest').textContent = exercisePlans[type];
+}
+
+function refreshExercise() {
+  document.getElementById('exerciseSuggest').textContent = exercisePlans.hiit;
+  const day = getDayData();
+  const items = day.exercises || [];
+  renderExerciseList(items);
+}
+
+function renderExerciseList(items) {
+  let html = '';
+  items.forEach((it, i) => {
+    html += `<div class="exercise-item">
+      <span>${it.name} — ${it.minutes} 分鐘</span>
+      <span class="del" onclick="delExercise(${i})">✕</span>
+    </div>`;
+  });
+  document.getElementById('exerciseList').innerHTML = html;
+  document.getElementById('exTotal').textContent = items.reduce((s, i) => s + i.minutes, 0);
+}
+
+function addExercise() {
+  const name = document.getElementById('exName').value.trim();
+  const minutes = parseInt(document.getElementById('exMin').value);
+  if (!name || isNaN(minutes) || minutes <= 0) return;
+  const day = getDayData();
+  if (!day.exercises) day.exercises = [];
+  day.exercises.push({ name, minutes });
+  saveDayData(day);
+  document.getElementById('exName').value = '';
+  document.getElementById('exMin').value = '';
+  renderExerciseList(day.exercises);
+}
+
+function delExercise(idx) {
+  const day = getDayData();
+  day.exercises.splice(idx, 1);
+  saveDayData(day);
+  renderExerciseList(day.exercises);
+}
+
+// ===== AI Summary =====
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (key) {
+    localStorage.setItem('anthropic_api_key', key);
+    document.getElementById('apiKeyInput').value = '';
+    document.getElementById('apiKeyInput').placeholder = '已儲存 ✓';
+  }
+}
+
+async function generateSummary() {
+  const apiKey = localStorage.getItem('anthropic_api_key');
+  if (!apiKey) {
+    alert('請先輸入 Anthropic API Key');
+    return;
+  }
+
+  const day = getDayData();
+  const dk = dateKey();
+
+  // Build context
+  let mealSummary = '';
+  let totalKcal = 0;
+  if (day.meals) {
+    meals.forEach(m => {
+      const items = day.meals[m.id] || [];
+      if (items.length) {
+        mealSummary += `${m.label}：${items.map(i => `${i.name}(${i.kcal}kcal)`).join('、')}\n`;
+        items.forEach(i => totalKcal += i.kcal);
+      }
+    });
+  }
+
+  const waterCups = day.water || 0;
+  let sleepHours = '--';
+  if (day.sleepStart && day.sleepEnd) {
+    let [sh, sm] = day.sleepStart.split(':').map(Number);
+    let [eh, em] = day.sleepEnd.split(':').map(Number);
+    let mins = (eh * 60 + em) - (sh * 60 + sm);
+    if (mins <= 0) mins += 1440;
+    sleepHours = (mins / 60).toFixed(1);
+  }
+
+  const exerciseList = (day.exercises || []).map(e => `${e.name} ${e.minutes}分鐘`).join('、') || '無';
+  const exTotal = (day.exercises || []).reduce((s, e) => s + e.minutes, 0);
+
+  const prompt = `你是一位溫暖友善的健康教練。以下是使用者今日（${dk}）的健康數據，請產生一份個人化的每日總結與改善建議。
+
+使用者資料：身高 168cm，目前體重 ${day.weight || '未記錄'} kg，目標 58kg，半年計畫。外食為主。
+
+今日數據：
+- 體重：${day.weight ? day.weight + ' kg' : '未記錄'}
+- 飲食（目標 1500 kcal）：
+${mealSummary || '未記錄'}
+- 總熱量：${totalKcal} kcal
+- 飲水：${waterCups}/8 杯（${waterCups * 300}ml / 2400ml）
+- 睡眠：${sleepHours} 小時（${day.sleepStart || '?'} ~ ${day.sleepEnd || '?'}）
+- 運動：${exerciseList}（共 ${exTotal} 分鐘）
+
+請用繁體中文回覆，格式如下：
+📊 今日總覽（一句話總結）
+🍽️ 飲食評析（好的地方 + 可改進之處）
+💧 飲水與睡眠（簡短評語）
+🏋️ 運動回饋
+⭐ 明日建議（具體可執行的 2-3 點）
+💬 鼓勵小語
+
+保持正面、具體、不說教的語氣。300字以內。`;
+
+  document.getElementById('summaryArea').innerHTML = '<div class="loading">AI 分析中</div>';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1024,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error(err);
+    }
+
+    const data = await res.json();
+    const text = data.content[0].text;
+
+    day.summary = { text, time: new Date().toLocaleTimeString('zh-TW') };
+    saveDayData(day);
+
+    document.getElementById('summaryArea').innerHTML = `
+      <div class="summary-content">${text}</div>
+      <div class="summary-time">產生於 ${day.summary.time}</div>`;
+  } catch (e) {
+    document.getElementById('summaryArea').innerHTML = `
+      <div class="summary-placeholder" style="color:#c00;">
+        產生失敗：${e.message}<br>請確認 API Key 是否正確
+      </div>`;
+  }
+}
+
+function refreshSummary() {
+  const day = getDayData();
+  const key = localStorage.getItem('anthropic_api_key');
+  if (key) {
+    document.getElementById('apiKeyInput').placeholder = '已儲存 ✓';
+  }
+  if (day.summary) {
+    document.getElementById('summaryArea').innerHTML = `
+      <div class="summary-content">${day.summary.text}</div>
+      <div class="summary-time">產生於 ${day.summary.time}</div>`;
+  } else {
+    document.getElementById('summaryArea').innerHTML = `
+      <div class="summary-placeholder">
+        每晚 10 點後按下按鈕<br>AI 會根據你今日的飲食、運動、睡眠與飲水<br>產生個人化總結與改善建議
+      </div>`;
+  }
+}
+
+// ===== Refresh All =====
+function refreshAll() {
+  const today = new Date();
+  const isToday = dateKey(currentDate) === dateKey(today);
+
+  document.getElementById('headerDate').textContent = dateKey();
+  document.getElementById('currentDateLabel').textContent =
+    isToday ? `今天 ${formatDate(currentDate)}` : formatDate(currentDate);
+
+  // Quote
+  const dayOfWeek = currentDate.getDay();
+  document.getElementById('quoteBanner').textContent = quotes[dayOfWeek];
+
+  refreshWeight();
+  renderMealCards();
+  renderWater();
+  refreshSleep();
+  refreshExercise();
+  refreshSummary();
+}
+
+// ===== Init =====
+refreshAll();
+</script>
+</body>
+</html>
