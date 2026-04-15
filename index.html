@@ -3,6 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ReDefine">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<script>
+// Generate PNG icon for Apple touch icon
+(function(){
+  const s = 180, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const x = c.getContext('2d');
+  // BG
+  x.fillStyle = '#D85A30';
+  x.beginPath(); x.moveTo(40,0); x.lineTo(140,0); x.quadraticCurveTo(180,0,180,40);
+  x.lineTo(180,140); x.quadraticCurveTo(180,180,140,180); x.lineTo(40,180);
+  x.quadraticCurveTo(0,180,0,140); x.lineTo(0,40); x.quadraticCurveTo(0,0,40,0);
+  x.closePath(); x.fill();
+  // Dumbbell bar
+  x.fillStyle = '#fff';
+  x.beginPath(); x.roundRect(40,55,100,8,4); x.fill();
+  // Left plates
+  x.beginPath(); x.roundRect(28,38,14,42,4); x.fill();
+  x.beginPath(); x.roundRect(14,43,11,32,3); x.fill();
+  // Right plates
+  x.beginPath(); x.roundRect(138,38,14,42,4); x.fill();
+  x.beginPath(); x.roundRect(155,43,11,32,3); x.fill();
+  // Flame
+  x.beginPath(); x.moveTo(90,95);
+  x.quadraticCurveTo(110,110,108,128); x.quadraticCurveTo(106,148,90,148);
+  x.quadraticCurveTo(74,148,72,128); x.quadraticCurveTo(70,110,90,95);
+  x.closePath(); x.fill();
+  // Inner flame
+  x.fillStyle = '#D85A30';
+  x.beginPath(); x.moveTo(90,118);
+  x.quadraticCurveTo(100,125,98,134); x.quadraticCurveTo(97,142,90,142);
+  x.quadraticCurveTo(83,142,82,134); x.quadraticCurveTo(80,125,90,118);
+  x.closePath(); x.fill();
+  // Text
+  x.fillStyle = '#fff'; x.font = 'bold 16px -apple-system,sans-serif';
+  x.textAlign = 'center'; x.fillText('ReDefine', 90, 172);
+  // Set as apple-touch-icon
+  const link = document.createElement('link');
+  link.rel = 'apple-touch-icon'; link.href = c.toDataURL('image/png');
+  document.head.appendChild(link);
+})();
+</script>
 <title>ReDefine — 五官還原計畫</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
